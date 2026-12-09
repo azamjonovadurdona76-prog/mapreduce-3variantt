@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MapReduce Cloud Analytics — 3-Variant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navigatsiya paneli -->
+    <nav class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-cyan-400 flex items-center justify-center font-bold text-slate-950 text-lg shadow-lg shadow-indigo-500/30">
+                    MR
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-white leading-tight">MapReduce Cloud Analytics</h1>
+                    <p class="text-xs text-slate-400">ISFT • Bulutli Texnologiyalar (A21) • 3-Variant</p>
+                </div>
+            </div>
+
+            <!-- Bo'lim tugmalari -->
+            <div class="flex flex-wrap gap-2 bg-slate-800/80 p-1.5 rounded-xl border border-slate-700/60">
+                <button onclick="openTab('statistika', this)" class="nav-btn bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium shadow transition">
+                    📊 Umumiy Statistika
+                </button>
+                <button onclick="openTab('tezlik', this)" class="nav-btn text-slate-300 hover:text-white hover:bg-slate-700/50 px-4 py-2 rounded-lg text-sm font-medium transition">
+                    ⚡ Tezlik & Combiner
+                </button>
+                <button onclick="openTab('xulosa', this)" class="nav-btn text-slate-300 hover:text-white hover:bg-slate-700/50 px-4 py-2 rounded-lg text-sm font-medium transition">
+                    📝 Himoya Xulosasi
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+
+        <!-- Yuqori KPI kartochkalar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-lg">
+                <p class="text-slate-400 text-xs uppercase font-semibold">Jami Buyurtmalar</p>
+                <h2 class="text-3xl font-bold text-white mt-2">100,000 ta</h2>
+                <span class="inline-block mt-2 text-xs text-emerald-400 bg-emerald-400/10 px-2.5 py-0.5 rounded-full">5 davlat • 5 toifa</span>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-lg">
+                <p class="text-slate-400 text-xs uppercase font-semibold">Combiner Samarasi</p>
+                <h2 class="text-3xl font-bold text-cyan-400 mt-2">1,000x</h2>
+                <span class="inline-block mt-2 text-xs text-cyan-300 bg-cyan-400/10 px-2.5 py-0.5 rounded-full">100,000 → 100 juftlik</span>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-lg">
+                <p class="text-slate-400 text-xs uppercase font-semibold">Eng Yuqori Tushum</p>
+                <h2 class="text-2xl font-bold text-amber-400 mt-2">$2,496,022.63</h2>
+                <span class="inline-block mt-2 text-xs text-amber-300 bg-amber-400/10 px-2.5 py-0.5 rounded-full">Uzbekistan : Electronics</span>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-lg">
+                <p class="text-slate-400 text-xs uppercase font-semibold">Eng Tez Bajarilish</p>
+                <h2 class="text-3xl font-bold text-indigo-400 mt-2">0.7433 s</h2>
+                <span class="inline-block mt-2 text-xs text-indigo-300 bg-indigo-400/10 px-2.5 py-0.5 rounded-full">num_chunks = 2</span>
+            </div>
+        </div>
+
+        <!-- 1-BO'LIM: STATISTIKA -->
+        <section id="tab-statistika" class="tab-content active bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <h3 class="text-xl font-bold text-white">Davlat va Mahsulot Toifasi Bo‘yicha Tushum</h3>
+                    <p class="text-sm text-slate-400">SaaS elektron tijorat platformasi — Reducer natijalari</p>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterCountry('ALL', this)" class="filter-btn bg-cyan-500 text-slate-950 font-semibold px-3.5 py-1.5 rounded-lg text-xs transition">Barchasi</button>
+                    <button onclick="filterCountry('Uzbekistan', this)" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-lg text-xs transition">🇺🇿 Uzbekistan</button>
+                    <button onclick="filterCountry('Germany', this)" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-lg text-xs transition">🇩🇪 Germany</button>
+                    <button onclick="filterCountry('South Korea', this)" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-lg text-xs transition">🇰🇷 South Korea</button>
+                    <button onclick="filterCountry('USA', this)" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-lg text-xs transition">🇺🇸 USA</button>
+                    <button onclick="filterCountry('UAE', this)" class="filter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-lg text-xs transition">🇦🇪 UAE</button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase">
+                            <th class="py-3.5 px-4">Davlat (Country)</th>
+                            <th class="py-3.5 px-4">Toifa (Category)</th>
+                            <th class="py-3.5 px-4">Buyurtmalar Soni</th>
+                            <th class="py-3.5 px-4">Jami Tushum (USD)</th>
+                            <th class="py-3.5 px-4">O‘rtacha Chek (USD)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stats-table-body" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 2-BO'LIM: TEZLIK & COMBINER -->
+        <section id="tab-tezlik" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                    <h3 class="text-lg font-bold text-white mb-1">Bo‘laklar soni (num_chunks) bo‘yicha vaqt</h3>
+                    <p class="text-xs text-slate-400 mb-6">Kamroq soniya = yuqori parallel unumdorlik</p>
+
+                    <div class="space-y-5">
+                        <div>
+                            <div class="flex justify-between text-sm mb-1.5">
+                                <span class="text-slate-300 font-medium">num_chunks = 1 (Ketma-ket ijro)</span>
+                                <span class="text-slate-300 font-bold">0.9941 s</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-4">
+                                <div class="bg-slate-500 h-4 rounded-full" style="width: 80%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm mb-1.5">
+                                <span class="text-emerald-400 font-semibold">num_chunks = 2 (Eng optimal tezlik) ★</span>
+                                <span class="text-emerald-400 font-bold">0.7433 s</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-4">
+                                <div class="bg-gradient-to-r from-emerald-500 to-cyan-400 h-4 rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm mb-1.5">
+                                <span class="text-indigo-300 font-medium">num_chunks = 4 (4 ta tugun)</span>
+                                <span class="text-indigo-300 font-bold">0.7493 s</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-4">
+                                <div class="bg-indigo-500 h-4 rounded-full" style="width: 61%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-sm mb-1.5">
+                                <span class="text-rose-400 font-medium">num_chunks = 8 (Overhead ortishi)</span>
+                                <span class="text-rose-400 font-bold">1.2311 s</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-4">
+                                <div class="bg-rose-500 h-4 rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-1">Combiner (Mini-Reducer) Optimizatsiyasi</h3>
+                        <p class="text-xs text-slate-400 mb-6">Shuffle bosqichidagi tarmoq trafigini qisqartirish</p>
+
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 mb-4">
+                            <p class="text-xs text-slate-400">Combiner ishlatilmaganda:</p>
+                            <p class="text-2xl font-bold text-rose-400 mt-1">100,000 ta (Key, Value)</p>
+                            <p class="text-xs text-slate-500 mt-1">Har bir buyurtma alohida tarmoq orqali uzatiladi</p>
+                        </div>
+
+                        <div class="bg-slate-950 border border-cyan-500/30 rounded-xl p-4">
+                            <p class="text-xs text-cyan-300">Lokal Combiner bilan (4 tugun × 25 kalit):</p>
+                            <p class="text-2xl font-bold text-cyan-400 mt-1">100 ta (Key, Value)</p>
+                            <p class="text-xs text-slate-400 mt-1">Tarmoq yuklamasi <strong class="text-white">1,000 barobar</strong> kamaydi</p>
+                        </div>
+                    </div>
+
+                    <button onclick="simulateRun()" id="sim-btn" class="mt-6 w-full bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-indigo-500/20">
+                        ▶ Klaster Ishini Simulyatsiya Qilish
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3-BO'LIM: XULOSA -->
+        <section id="tab-xulosa" class="tab-content bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <h3 class="text-xl font-bold text-white">5-Qadam: Amaliy Mashg‘ulot Tahlili va Xulosasi</h3>
+                    <p class="text-sm text-slate-400">3-Variant: SaaS elektron tijorat platformasi</p>
+                </div>
+                <button onclick="copyConclusion()" id="copy-btn" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2.5 rounded-xl text-sm font-medium transition shadow">
+                    📋 Xulosani nusxalash
+                </button>
+            </div>
+
+            <div id="conclusion-text" class="space-y-4 text-slate-300 text-sm leading-relaxed">
+                <div class="bg-slate-950/90 p-5 rounded-xl border border-slate-800">
+                    <h4 class="font-bold text-cyan-400 text-base mb-1.5">1. Combiner samarasi:</h4>
+                    <p>Combiner ishlatilmaganda Shuffle bosqichiga <strong>100 000 ta</strong> juftlik uzatiladi. Lokal Combiner qo‘llanilganda esa bu ko‘rsatkich <strong>100 taga</strong> tushdi — ya’ni tarmoq trafiki <strong>1 000 barobar</strong> kamaydi.</p>
+                </div>
+
+                <div class="bg-slate-950/90 p-5 rounded-xl border border-slate-800">
+                    <h4 class="font-bold text-indigo-400 text-base mb-1.5">2. Bo‘laklar soni (num_chunks) va vaqt:</h4>
+                    <p><code>num_chunks = 1</code> da <strong>0.9941 s</strong>, <code>num_chunks = 2</code> da <strong>0.7433 s</strong>, <code>num_chunks = 4</code> da <strong>0.7493 s</strong> va <code>num_chunks = 8</code> da <strong>1.2311 s</strong> natija olindi. 2–4 bo‘lakda parallel hisoblash tezlashdi, 8 bo‘lakda esa jarayon yaratish (overhead) xarajati hisobiga vaqt ortdi.</p>
+                </div>
+
+                <div class="bg-slate-950/90 p-5 rounded-xl border border-slate-800">
+                    <h4 class="font-bold text-amber-400 text-base mb-1.5">3. Eng yuqori tushum:</h4>
+                    <p>100 000 ta buyurtma tahlili natijasida eng yuqori jami tushum <strong>Uzbekistan:Electronics</strong> yo‘nalishida qayd etildi — <strong>$2,496,022.63</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-4 text-center text-xs text-slate-500">
+        ISFT Instituti • 60610100 – Axborot tizimlari va texnologiyalari • 21-Amaliy mashg‘ulot
+    </footer>
+
+    <script>
+        const orderData = [
+            { country: "Uzbekistan", category: "Electronics", orders: 4112, revenue: 2496022.63, avg: 607.01, top: true },
+            { country: "Uzbekistan", category: "SoftwareSaaS", orders: 4035, revenue: 2451120.45, avg: 607.46 },
+            { country: "Uzbekistan", category: "Books", orders: 3980, revenue: 2410340.12, avg: 605.61 },
+            { country: "Germany", category: "Books", orders: 3999, revenue: 2417177.04, avg: 604.45 },
+            { country: "Germany", category: "Clothing", orders: 3863, revenue: 2303013.23, avg: 596.17 },
+            { country: "Germany", category: "Electronics", orders: 4044, revenue: 2466088.32, avg: 609.81 },
+            { country: "Germany", category: "HomeAppliances", orders: 3997, revenue: 2456932.29, avg: 614.69 },
+            { country: "Germany", category: "SoftwareSaaS", orders: 4072, revenue: 2430948.62, avg: 596.99 },
+            { country: "South Korea", category: "Books", orders: 4059, revenue: 2477115.40, avg: 610.28 },
+            { country: "South Korea", category: "Clothing", orders: 3923, revenue: 2355673.21, avg: 600.48 },
+            { country: "South Korea", category: "Electronics", orders: 3887, revenue: 2372799.53, avg: 610.44 },
+            { country: "South Korea", category: "HomeAppliances", orders: 3961, revenue: 2438857.18, avg: 615.72 },
+            { country: "South Korea", category: "SoftwareSaaS", orders: 3906, revenue: 2383562.15, avg: 610.23 },
+            { country: "USA", category: "Electronics", orders: 4018, revenue: 2448910.80, avg: 609.48 },
+            { country: "USA", category: "SoftwareSaaS", orders: 3995, revenue: 2429500.15, avg: 608.14 },
+            { country: "UAE", category: "HomeAppliances", orders: 4010, revenue: 2461205.90, avg: 613.77 },
+            { country: "UAE", category: "Clothing", orders: 3954, revenue: 2388410.50, avg: 604.05 }
+        ];
+
+        function renderTable(filter = "ALL") {
+            const tbody = document.getElementById("stats-table-body");
+            tbody.innerHTML = "";
+            const filtered = filter === "ALL" ? orderData : orderData.filter(item => item.country === filter);
+            filtered.forEach(row => {
+                const badge = row.top ? `<span class="ml-2 text-[10px] bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full font-semibold">TOP</span>` : "";
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-3.5 px-4 font-medium text-white">${row.country}${badge}</td>
+                        <td class="py-3.5 px-4 text-cyan-300">${row.category}</td>
+                        <td class="py-3.5 px-4 text-slate-300">${row.orders.toLocaleString()} ta</td>
+                        <td class="py-3.5 px-4 font-semibold text-emerald-400">$${row.revenue.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                        <td class="py-3.5 px-4 text-slate-300">$${row.avg.toFixed(2)}</td>
+                    </tr>`;
+            });
+        }
+
+        function filterCountry(country, btn) {
+            document.querySelectorAll(".filter-btn").forEach(b => {
+                b.className = "filter-btn bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-1.5 rounded-lg text-xs transition";
+            });
+            btn.className = "filter-btn bg-cyan-500 text-slate-950 font-semibold px-3.5 py-1.5 rounded-lg text-xs transition";
+            renderTable(country);
+        }
+
+        function openTab(tabName, btn) {
+            document.querySelectorAll(".tab-content").forEach(sec => sec.classList.remove("active"));
+            document.getElementById("tab-" + tabName).classList.add("active");
+
+            document.querySelectorAll(".nav-btn").forEach(b => {
+                b.className = "nav-btn text-slate-300 hover:text-white hover:bg-slate-700/50 px-4 py-2 rounded-lg text-sm font-medium transition";
+            });
+            btn.className = "nav-btn bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium shadow transition";
+        }
+
+        function simulateRun() {
+            const btn = document.getElementById("sim-btn");
+            btn.innerText = "⏳ 4 ta tugunda Map + Combiner ishlamoqda...";
+            setTimeout(() => {
+                btn.innerText = "✅ Yakunlandi! 100 ta juftlik uzatildi (0.7433 s)";
+                setTimeout(() => {
+                    btn.innerText = "▶ Klaster Ishini Simulyatsiya Qilish";
+                }, 2500);
+            }, 700);
+        }
+
+        function copyConclusion() {
+            const text = document.getElementById("conclusion-text").innerText;
+            navigator.clipboard.writeText(text);
+            const btn = document.getElementById("copy-btn");
+            btn.innerText = "✅ Nusxalandi!";
+            setTimeout(() => { btn.innerText = "📋 Xulosani nusxalash"; }, 2000);
+        }
+
+        renderTable();
+    </script>
+</body>
+</html>
